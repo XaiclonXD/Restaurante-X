@@ -1,0 +1,7 @@
+# Solo para los notebooks (no hace falta para ejecutar la app)
+ipykernel
+nbformat
+nbclient
+nbconvert
+matplotlib
+statsmodels
