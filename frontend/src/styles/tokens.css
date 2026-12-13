@@ -1,0 +1,59 @@
+/*
+  Mundo visual: calendario de pared colombiano.
+  Hoja blanca impresa colgada en la pared; franja de color del proveedor arriba;
+  números condensados en negro; domingos y festivos en rojo; franjas del
+  calendario académico (clases, parciales, vacaciones) impresas sobre los días.
+*/
+:root {
+  /* pared y hoja */
+  --wall: #e4e8ec;            /* pared de la oficina, detrás de la hoja */
+  --sheet: #ffffff;           /* papel del calendario */
+  --sheet-2: #f5f7f9;         /* celdas fuera de mes, zonas secundarias */
+  --ink: #14171c;             /* tinta principal */
+  --ink-2: #3f4756;           /* tinta secundaria (≥ 7:1 sobre blanco) */
+  --ink-3: #5d6676;           /* notas pequeñas (≥ 5:1 sobre blanco) */
+  --rule: #d3d9e0;            /* líneas finas de la cuadrícula */
+  --rule-strong: #14171c;     /* líneas gruesas impresas */
+
+  /* franja del proveedor (cabecera) y acción */
+  --band: #1b3a8c;
+  --band-deep: #132a66;
+  --band-ink: #ffffff;
+  --band-ink-2: #c9d5f5;
+  --action: #1b3a8c;          /* la única tinta de acción */
+  --action-hover: #132a66;
+  --action-tint: #e7ecf8;
+
+  /* rojo de domingos y festivos (también: alertas) */
+  --festivo: #c8102e;
+  --festivo-tint: #fbe8eb;
+
+  /* franjas del calendario académico */
+  --p-clases: #2f7d4f;    --p-clases-tint: #e3f1e8;
+  --p-parciales: #b45f00; --p-parciales-tint: #fbefdf;
+  --p-vacaciones: #1f74ad; --p-vacaciones-tint: #e2f0fa;
+
+  /* estados */
+  --ok: #2f7d4f;     --ok-tint: #e3f1e8;
+  --warn: #b45f00;   --warn-tint: #fbefdf;
+  --bad: #c8102e;    --bad-tint: #fbe8eb;
+
+  /* secuencial para mapas de calor (desperdicio %): un solo tono, claro → oscuro */
+  --heat-0: #fdf3e4; --heat-1: #f8d9ad; --heat-2: #eeb36b; --heat-3: #d4842e; --heat-4: #a85a0c;
+
+  /* tipografía */
+  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-body: "Barlow", "Segoe UI", sans-serif;
+  --t-xs: 0.78rem; --t-sm: 0.875rem; --t-md: 1rem; --t-lg: 1.25rem;
+  --t-xl: 1.75rem; --t-2xl: 2.5rem; --t-3xl: 4rem; --t-hero: 7.5rem;
+
+  /* espacio */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px;
+
+  /* forma y profundidad: papel colgado, esquinas casi rectas */
+  --r-sm: 3px; --r-md: 6px;
+  --shadow-sheet: 0 1px 2px rgba(20, 23, 28, 0.08), 0 8px 24px rgba(20, 23, 28, 0.10);
+  --shadow-lift: 0 2px 6px rgba(20, 23, 28, 0.12), 0 14px 32px rgba(20, 23, 28, 0.14);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}

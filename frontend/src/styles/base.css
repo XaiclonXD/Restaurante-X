@@ -1,0 +1,79 @@
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--wall);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: var(--t-md);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--band); color: var(--band-ink); }
+:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; border-radius: var(--r-sm); }
+a { color: var(--action); text-underline-offset: 3px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 700; line-height: 1.05; margin: 0; text-wrap: balance; letter-spacing: 0.005em; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+input, select, textarea { caret-color: var(--action); }
+* { scrollbar-width: thin; scrollbar-color: #aab3bf transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #aab3bf; border-radius: 10px; border: 2px solid var(--sheet); }
+
+/* utilidades del mundo */
+.num { font-family: var(--f-display); font-weight: 700; font-variant-numeric: tabular-nums lining-nums; }
+.caps { font-family: var(--f-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.muted { color: var(--ink-3); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* la hoja del calendario: la superficie de cada pantalla */
+.sheet {
+  background: var(--sheet);
+  box-shadow: var(--shadow-sheet);
+  border-radius: var(--r-sm);
+}
+
+/* botones */
+.btn {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  min-height: 40px; padding: 0 var(--s-4);
+  border: 1.5px solid var(--rule-strong); border-radius: var(--r-sm);
+  background: var(--sheet); color: var(--ink);
+  font-family: var(--f-display); font-weight: 700; font-size: var(--t-md); letter-spacing: 0.04em; text-transform: uppercase;
+  cursor: pointer; transition: background 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+.btn:hover { background: var(--sheet-2); }
+.btn--primary { background: var(--action); border-color: var(--action); color: var(--band-ink); }
+.btn--primary:hover { background: var(--action-hover); border-color: var(--action-hover); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn--small { min-height: 32px; padding: 0 var(--s-3); font-size: var(--t-sm); }
+
+/* campos */
+.field { display: grid; gap: var(--s-1); }
+.field > span { font-size: var(--t-sm); color: var(--ink-2); font-weight: 700; }
+.input {
+  min-height: 40px; padding: 0 var(--s-3);
+  border: 1.5px solid var(--rule); border-radius: var(--r-sm); background: var(--sheet);
+}
+.input:hover { border-color: #9aa4b2; }
+.input:focus { outline: none; border-color: var(--action); box-shadow: 0 0 0 3px var(--action-tint); }
+
+/* tablas impresas: reglas finas, cabecera en versalitas condensadas */
+.table { width: 100%; border-collapse: collapse; }
+.table th {
+  text-align: left; font-family: var(--f-display); font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; font-size: var(--t-sm); color: var(--ink-2);
+  padding: var(--s-2) var(--s-3); border-bottom: 2px solid var(--rule-strong);
+}
+.table td { padding: var(--s-3); border-bottom: 1px solid var(--rule); vertical-align: middle; }
+.table tbody th {
+  font-family: var(--f-body); font-weight: 700; text-transform: none; letter-spacing: 0; font-size: var(--t-md);
+  color: var(--ink); padding: var(--s-3); border-bottom: 1px solid var(--rule); vertical-align: middle;
+}
+.table tr:hover td { background: #fafbfc; }
+.table .right { text-align: right; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
