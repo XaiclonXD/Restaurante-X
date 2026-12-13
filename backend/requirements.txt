@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+sqlalchemy>=2
+alembic
+psycopg[binary]
+pydantic-settings
+holidays
+pandas
+numpy
+scikit-learn
+apscheduler
+argon2-cffi
+pyjwt
+pytest
+httpx
