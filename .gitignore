@@ -1,0 +1,20 @@
+# Nunca se sube (reglas del proyecto)
+.claude/
+.env
+*.env.local
+
+# Entornos y dependencias
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+
+# Construcción y temporales
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+~$*
+backend/artifacts/
+
+# Cachés de herramientas locales (contienen rutas de tu equipo)
+.impeccable/

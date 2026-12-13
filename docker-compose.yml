@@ -1,0 +1,26 @@
+# Base de datos del sistema. Imagen de PostgreSQL con la extensión pgvector (para el RAG del asistente).
+# Uso (desde esta carpeta):  docker compose --env-file backend/.env up -d db
+name: restaurante
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: restaurante-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"   # solo accesible desde este equipo
+    volumes:
+      - restaurante-datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  restaurante-datos:
+    name: sistemainteligentes_restaurante-datos   # volumen ya existente; se conserva su nombre
