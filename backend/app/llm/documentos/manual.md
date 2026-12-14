@@ -26,3 +26,11 @@ El administrador gestiona platos, recetas, ventas, calendario, eventos y usuario
 
 ## Reentrenamiento
 Cada noche se actualiza el clima y se recalcula la predicción de los 7 días. Cada mes se reentrena el modelo y solo se activa la versión nueva si no empeora a la actual.
+
+## Glosario
+WAPE: siglas de Weighted Absolute Percentage Error, Error Porcentual Absoluto Ponderado. Mide cuánto se equivoca la predicción en promedio, como porcentaje de lo vendido. Un WAPE de 16 % significa que la predicción se desvía un 16 % de lo realmente vendido; menor es mejor.
+Método ingenuo: predecir que hoy se venderá lo mismo que el mismo día de la semana pasada. Es la vara con la que se compara el modelo.
+Porciones a preparar: la venta esperada más un margen de seguridad, para que el plato no se agote.
+Rango de venta: intervalo en el que se espera que caiga la venta del día (el 80 % de las veces).
+Bosque aleatorio y Ridge: los dos algoritmos que compiten cada vez que se entrena; se activa el que menos se equivoca en los últimos 60 días.
+Datos sintéticos: ventas inventadas para demostración, no del restaurante real.
