@@ -38,7 +38,7 @@ def respuesta_directa(texto: str) -> str | None:
 
 
 _LLAMADA_SUELTA = re.compile(r'"(name|parameters)"\s*:|\b(plan_del_dia|lista_de_compras|ventas_recientes|'
-                             r'informacion_del_modelo|buscar_en_documentos)\b')
+                             r'informacion_del_modelo|buscar_en_documentos|resumen_de_ventas)\b')
 
 RESPUESTA_FALLIDA = ("No logré responder eso bien. Prueba preguntando por el plan de un día, la lista de compras, "
                      "las ventas de un plato o la precisión del modelo.")

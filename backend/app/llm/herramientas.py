@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from app.ml.entrenamiento import ModeloEntrenado
 from app.repositories import catalogo as repo_cat, ventas as repo_ventas
 from app.llm import rag
-from app.services import compras as srv_compras, plan as srv_plan
+from app.services import compras as srv_compras, plan as srv_plan, ventas as srv_ventas
 
 
 def crear_herramientas(s: Session, m: ModeloEntrenado) -> list:
@@ -67,6 +67,15 @@ def crear_herramientas(s: Session, m: ModeloEntrenado) -> list:
         return {"plato": p.nombre, "ventas": {r.fecha.date().isoformat(): int(r.vendidas) for r in h.itertuples()}}
 
     @tool
+    def resumen_de_ventas(desde: str, hasta: str) -> dict:
+        """Total vendido de TODOS los platos entre dos fechas (AAAA-MM-DD), con la variación frente al periodo anterior.
+        Úsala para 'ventas de la semana pasada' o 'cómo vendimos estos días'."""
+        try:
+            return srv_ventas.resumen(s, date.fromisoformat(desde.strip()), date.fromisoformat(hasta.strip()))
+        except (ValueError, srv_ventas.RangoInvalido) as e:
+            return {"error": f"Rango inválido: {e}"}
+
+    @tool
     def informacion_del_modelo() -> dict:
         """Qué modelo predice la demanda, con cuántos días de datos se entrenó y qué tan preciso es (WAPE)."""
         i = m.info
@@ -84,4 +93,4 @@ def crear_herramientas(s: Session, m: ModeloEntrenado) -> list:
             return {"error": f"Búsqueda de documentos no disponible ({type(e).__name__})."}
         return {"resultados": res} if res else {"resultados": [], "aviso": "No encontré nada relacionado."}
 
-    return [buscar_en_documentos, plan_del_dia, lista_de_compras, ventas_recientes, informacion_del_modelo]
+    return [buscar_en_documentos, resumen_de_ventas, plan_del_dia, lista_de_compras, ventas_recientes, informacion_del_modelo]
