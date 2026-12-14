@@ -1,7 +1,7 @@
 """Agente del asistente (NB03): el modelo decide qué herramienta de consulta usar y redacta la respuesta."""
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import date, timedelta
 
 from langchain.agents import create_agent
 from sqlalchemy.orm import Session
@@ -34,8 +34,10 @@ Reglas:
 def crear_asistente(s: Session, m: ModeloEntrenado, checkpointer=None, **opciones_modelo):
     """`checkpointer`: memoria de la conversación (ver app.llm.memoria). Sin él, cada pregunta es independiente."""
     primera = repo_ventas.ultima_fecha(s) + timedelta(days=1)
+    # "mañana" solo si el primer día pronosticado es realmente mañana (con datos de demostración puede no serlo)
+    etiqueta = " (mañana)" if primera == date.today() + timedelta(days=1) else " (primer día del pronóstico)"
     calendario = "\n".join(f"  {DIAS[(primera + timedelta(days=i)).weekday()]} {primera + timedelta(days=i)}"
-                           f"{' (mañana)' if i == 0 else ''}" for i in range(srv_plan.HORIZONTE_DIAS))
+                           f"{etiqueta if i == 0 else ''}" for i in range(srv_plan.HORIZONTE_DIAS))
     return create_agent(obtener_modelo(**opciones_modelo), tools=crear_herramientas(s, m),
                         system_prompt=INSTRUCCIONES.format(calendario=calendario), checkpointer=checkpointer,
                         middleware=[recorte_de_contexto])
