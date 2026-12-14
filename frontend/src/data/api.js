@@ -44,7 +44,7 @@ async function pedir(ruta, { metodo = "GET", cuerpo } = {}) {
     e.status = r.status;
     throw e;
   }
-  return r.json();
+  return r.status === 204 ? null : r.json();
 }
 
 export async function iniciarSesion(correo, clave) {
@@ -71,3 +71,4 @@ export async function cargarModelo(desde) {
 export const estadoAsistente = () => pedir("/api/asistente/estado");
 export const historialAsistente = () => pedir("/api/asistente/historial");
 export const preguntarAsistente = (texto) => pedir("/api/asistente/mensaje", { metodo: "POST", cuerpo: { texto } });
+export const reiniciarAsistente = () => pedir("/api/asistente/reiniciar", { metodo: "POST" });
