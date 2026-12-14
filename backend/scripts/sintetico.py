@@ -25,10 +25,15 @@ def clima(desde: date, hasta: date, seed: int = 7) -> pd.DataFrame:
     return pd.DataFrame(filas)
 
 
-def ventas(desde: date, hasta: date, seed: int = 11) -> pd.DataFrame:
-    """Una fila por (fecha, plato) con las unidades vendidas."""
+def ventas(desde: date, hasta: date, seed: int = 11, clima_df: pd.DataFrame | None = None,
+           ajuste=None) -> pd.DataFrame:
+    """Una fila por (fecha, plato) con las unidades vendidas.
+
+    clima_df: clima ya generado (fecha, lluvia, temp) para que las ventas sean coherentes con el guardado.
+    ajuste:   función (fecha, plato_id) -> factor multiplicativo, para simular cambios de tendencia.
+    """
     rng = np.random.default_rng(seed)
-    cl = clima(desde, hasta).set_index("fecha")
+    cl = (clima_df if clima_df is not None else clima(desde, hasta)).set_index("fecha")
     filas = []
     for d in cal.rango(desde, hasta):
         c = cl.loc[pd.Timestamp(d)]
@@ -43,6 +48,8 @@ def ventas(desde: date, hasta: date, seed: int = 11) -> pd.DataFrame:
             ev = cal.evento(d)
             if ev:
                 f *= 1 + ev[1]
+            if ajuste:
+                f *= ajuste(d, p["id"])
             mu = max(0.0, p["base"] * f)
             filas.append({"fecha": pd.Timestamp(d), "plato": p["id"], "vendidas": int(rng.poisson(mu))})
     return pd.DataFrame(filas)

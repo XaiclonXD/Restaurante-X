@@ -8,7 +8,7 @@ export const RESTAURANTE = "Restaurante X";
 
 // Predicciones del modelo real (backend). Si está vacío, se usa la fórmula de demostración.
 export const MODELO = reactive({ estado: "cargando", dias: {}, clima: {}, info: null });
-export const HOY = "2026-11-30"; // lunes
+export const HOY = "2026-12-14"; // lunes: primer día pronosticado (las ventas de demostración llegan al 13-dic)
 
 // ---------- calendario ----------
 // Festivos de Colombia (Ley Emiliani ya aplicada) en el rango que usa la demo.
@@ -22,9 +22,9 @@ export const FESTIVOS = {
 
 // Calendario académico de ejemplo de la Universidad de Pamplona (no oficial).
 export const PERIODOS = [
-  { id: "clases", nombre: "Clases", desde: "2026-08-03", hasta: "2026-11-21" },
-  { id: "parciales", nombre: "Exámenes finales", desde: "2026-11-23", hasta: "2026-12-05" },
-  { id: "vacaciones", nombre: "Vacaciones", desde: "2026-12-06", hasta: "2027-01-24" },
+  { id: "clases", nombre: "Clases", desde: "2026-08-03", hasta: "2026-12-06" },
+  { id: "parciales", nombre: "Exámenes finales", desde: "2026-12-07", hasta: "2026-12-19" },
+  { id: "vacaciones", nombre: "Vacaciones", desde: "2026-12-20", hasta: "2027-01-24" },
 ];
 
 // Eventos locales registrados por el administrador.

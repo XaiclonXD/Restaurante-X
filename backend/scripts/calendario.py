@@ -14,9 +14,9 @@ PERIODOS = [
     ("clases", date(2026, 1, 26), date(2026, 5, 30)),
     ("parciales", date(2026, 6, 1), date(2026, 6, 13)),
     ("vacaciones", date(2026, 6, 14), date(2026, 7, 31)),
-    ("clases", date(2026, 8, 3), date(2026, 11, 21)),
-    ("parciales", date(2026, 11, 23), date(2026, 12, 5)),
-    ("vacaciones", date(2026, 12, 6), date(2027, 1, 24)),
+    ("clases", date(2026, 8, 3), date(2026, 12, 6)),
+    ("parciales", date(2026, 12, 7), date(2026, 12, 19)),     # exámenes finales: 2 semanas, lunes 7 a sábado 19
+    ("vacaciones", date(2026, 12, 20), date(2027, 1, 24)),
 ]
 
 # Eventos locales: fecha -> (nombre, efecto relativo sobre la demanda)
