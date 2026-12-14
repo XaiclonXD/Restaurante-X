@@ -47,3 +47,35 @@ RESPUESTA_FALLIDA = ("No logré responder eso bien. Prueba preguntando por el pl
 def es_llamada_suelta(texto: str) -> bool:
     """True si la 'respuesta' es una llamada a herramienta escrita como texto en lugar de una respuesta."""
     return bool(_LLAMADA_SUELTA.search(texto))
+
+
+RESPUESTA_SIN_RESPALDO = ("No pude comprobar esas cifras con el sistema, así que prefiero no mostrártelas. "
+                          "Pregunta por el plan de un día, las compras, las ventas de un periodo o el clima pronosticado.")
+_NUM = re.compile(r"\d+(?:[.,]\d+)*")
+
+
+def _valores(texto: str) -> set[float]:
+    out = set()
+    for tok in _NUM.findall(texto):
+        for cand in (tok.replace(".", "").replace(",", "."), tok.replace(",", "")):   # 1.313 y 1,313 → 1313
+            try:
+                out.add(float(cand))
+            except ValueError:
+                pass
+    return out
+
+
+def cifras_sin_respaldo(respuesta: str, fuentes: list[str], pregunta: str) -> list[float]:
+    """Cifras de la respuesta del LLM que no aparecen en lo que devolvieron las herramientas ni en la pregunta.
+
+    Solo mira números de 32 en adelante y que no sean años: los pequeños son días del mes o conteos triviales.
+    Un número inventado o calculado por el modelo (un total, un porcentaje) no figura en ninguna herramienta.
+    """
+    respaldo = _valores(" ".join(fuentes) + " " + pregunta)
+    sueltas = []
+    for v in _valores(respuesta):
+        if v < 32 or 1900 <= v <= 2100:
+            continue
+        if not any(abs(v - r) < 0.06 or (r >= 32 and round(v) == round(r) and abs(v - r) < 1) for r in respaldo):
+            sueltas.append(v)
+    return sorted(sueltas)

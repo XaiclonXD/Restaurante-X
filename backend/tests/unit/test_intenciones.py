@@ -19,7 +19,10 @@ def dia(sug_sopa, sug_eje):
 def simulados(monkeypatch):
     monkeypatch.setattr(it.repo_ventas, "ultima_fecha", lambda s: ULT)
     monkeypatch.setattr(it.repo_cat, "platos_activos", lambda s: PLATOS)
-    monkeypatch.setattr(it.srv_plan, "semana", lambda s, m, d: {"dias": {"2026-12-14": dia(41, 69), "2026-12-15": dia(30, 60)}})
+    monkeypatch.setattr(it.srv_plan, "semana", lambda s, m, d: {
+        "dias": {"2026-12-14": dia(41, 69), "2026-12-15": dia(30, 60)},
+        "clima": {"2026-12-14": {"lluvia": 0, "temp": 16.9, "tipo": "nublado"}, "2026-12-15": {"lluvia": 21, "temp": 14.3, "tipo": "lluvia"}}})
+    monkeypatch.setattr(it.repo_ventas, "origen_predominante", lambda s: "sintetico")
     monkeypatch.setattr(it.srv_compras, "lista_compras", lambda s, plan, fechas: [
         {"insumo": "Arroz", "unidad": "kg", "cantidad": 5.85}, {"insumo": "Aguacate", "unidad": "und", "cantidad": 22.0}])
     monkeypatch.setattr(it.srv_ventas, "resumen", lambda s, d, h: {
@@ -95,3 +98,29 @@ def test_explicacion_sin_resultados_va_al_agente(monkeypatch):
 @pytest.mark.parametrize("t", ["dime un chiste", "¿y de carne asada?", "a" * 400])
 def test_lo_que_no_reconoce_va_al_agente(t):
     assert r(t) is None
+
+
+def test_clima_responde_con_el_clima_del_plan():
+    x = r("¿cómo está el clima?")
+    assert "lunes 14 de diciembre: nublado, 16,9 °C, 0 mm" in x["respuesta"] and "demostración" in x["respuesta"] and x["herramientas"] == ["plan_del_dia"]
+    y = r("¿va a llover el martes?")["respuesta"]
+    assert "martes 15 de diciembre: lluvioso, 14,3 °C, 21 mm" in y
+    assert y.count("•") == 1 and r("clima de toda la semana")["respuesta"].count("•") == 2
+
+
+def test_rendimiento_del_lunes_es_el_ultimo_lunes_con_ventas():
+    x = r("¿cómo ves el rendimiento del lunes?")
+    assert x["herramientas"] == ["resumen_de_ventas"] and "lunes 7 de diciembre" in x["respuesta"]
+    assert "domingo 13 de diciembre" in r("¿cómo nos fue el domingo?")["respuesta"]
+
+
+def test_seguimientos_se_unen_con_la_pregunta_anterior():
+    previa = "¿cómo ves el rendimiento del lunes?"
+    unida = it.completar_seguimiento("de todos los platos no importa", previa)
+    assert unida and r(unida)["herramientas"] == ["resumen_de_ventas"]
+    # el seguimiento con un día nuevo reemplaza el de la pregunta previa
+    u2 = it.completar_seguimiento("y el martes", "¿cuántas porciones debo preparar el lunes?")
+    assert "lunes" not in u2 and "martes 15 de diciembre" in r(u2)["respuesta"]
+    # no es seguimiento: no se une
+    assert it.completar_seguimiento("¿cuántas porciones de sopa mañana?", previa) is None
+    assert it.completar_seguimiento("y el martes", None) is None

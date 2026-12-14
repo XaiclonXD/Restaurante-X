@@ -48,7 +48,8 @@ def _r(texto: str, *tools: str) -> Respuesta:
 
 _PRECISION = re.compile(r"\b(preci\w*|wape|acierta\w*|acert\w*|le fue al modelo|error del modelo|que modelo|cual modelo|que tan bien)\b")
 _COMPRAS = re.compile(r"\b(compra\w*|comprar|insumo\w*|ingrediente\w*|mercado)\b")
-_VENTAS = re.compile(r"\b(venta\w*|vendi\w*|vendimos|se vendio|vendio)\b")
+_VENTAS = re.compile(r"\b(venta\w*|vendi\w*|vendimos|se vendio|vendio|rendimient\w*|desempen\w*|como (nos )?(fue|vamos))\b")
+_CLIMA = re.compile(r"\b(clima|lluvia|llover|llueve|lloviendo|temperatura|tiempo (hace|va a hacer)|frio|calor)\b")
 _PLAN = re.compile(r"\b(porcion\w*|prepar\w*|poner|cocinar|cuanto\w* (debo|hay que|tengo que))\b")
 # Preguntas de explicación ("cómo se calcula…", "qué significa…") las responde el agente con el manual, no una plantilla.
 _EXPLICA = re.compile(r"\b(como (se )?(calcula|funciona|hace|se usa)|que (es|significa|son)|por que|para que|explic\w*)\b")
@@ -109,6 +110,10 @@ def _rango_pasado(t: str, texto: str, ultima: date) -> tuple[date, date, str]:
     f = interpretar_fecha(texto, ultima)
     if f and f <= ultima:
         return f, f, fecha_larga(f)
+    for i, nombre in enumerate(DIAS):        # "el lunes" = el último lunes con ventas
+        if re.search(rf"\b{norm(nombre)}\b", t):
+            d = ultima - timedelta(days=(ultima.weekday() - i) % 7)
+            return d, d, fecha_larga(d)
     if re.search(r"\b(ayer|hoy|ultimo dia)\b", t):
         return ultima, ultima, f"{fecha_larga(ultima)} (último día con ventas)"
     if re.search(r"\b(mes|30 dias|ultimo mes)\b", t):
@@ -132,6 +137,8 @@ def responder(s: Session, m: ModeloEntrenado, texto: str) -> Respuesta | None:
 
     if _PRECISION.search(t) and not _VENTAS.search(t):
         return _precision(s, m, ultima)
+    if _CLIMA.search(t) and not _VENTAS.search(t):
+        return _clima(s, m, t, texto, ultima)
     if _COMPRAS.search(t):
         return _compras(s, m, t, texto, ultima)
     if _VENTAS.search(t):
@@ -155,6 +162,46 @@ def _precision(s, m, ultima) -> Respuesta:
     if i["datos"] != "pos":
         lineas.append("Ojo: las ventas son de demostración (sintéticas), así que esto aún no mide al restaurante real.")
     return _r("\n".join(lineas), "informacion_del_modelo")
+
+
+_TIPO_CLIMA = {"lluvia": "lluvioso", "llovizna": "con llovizna", "nublado": "nublado"}
+
+
+def _clima(s, m, t, texto, ultima) -> Respuesta:
+    """Clima pronosticado que usa el plan (el mismo que ve el modelo)."""
+    primera = ultima + timedelta(days=1)
+    fin = ultima + timedelta(days=srv_plan.HORIZONTE_DIAS)
+    clima = srv_plan.semana(s, m, primera)["clima"]
+    if re.search(r"\b(semana|proximos dias|toda la semana|7 dias)\b", t):
+        fechas = sorted(clima)
+    else:
+        f = _fecha_pedida(t, texto, primera, fin) or primera
+        if not (primera <= f <= fin):
+            return _r(f"Solo hay pronóstico entre el {fecha_larga(primera)} y el {fecha_larga(fin)}.", "plan_del_dia")
+        fechas = [f.isoformat()]
+    lineas = ["Clima pronosticado:"] + [
+        f"• {fecha_larga(date.fromisoformat(f))}: {_TIPO_CLIMA.get(clima[f]['tipo'], clima[f]['tipo'])}, "
+        f"{num(clima[f]['temp'], 1)} °C, {num(clima[f]['lluvia'])} mm de lluvia" for f in fechas]
+    if repo_ventas.origen_predominante(s) != "pos":
+        lineas.append("(Clima de demostración, no una consulta en vivo.)")
+    return _r("\n".join(lineas), "plan_del_dia")
+
+
+_SEGUIMIENTO = re.compile(r"^(y|pero|entonces|solo|solamente|de todos|de todo|en general|no importa|todos|el total|cualquiera)\b"
+                          r"|\b(todos los platos|no importa|en general)\b")
+_DIA_O_FECHA = re.compile(r"\b(manana|pasado manana|" + "|".join(norm(d) for d in DIAS) + r"|\d{1,2} de [a-z]+( de \d{4})?)\b")
+
+
+def completar_seguimiento(texto: str, previa: str | None) -> str | None:
+    """Une una frase corta de seguimiento ("de todos los platos", "y de la sopa", "y el martes") con la pregunta
+    anterior, para que el enrutador la entienda. Si el seguimiento trae un día nuevo, se quita el de la pregunta previa."""
+    t = norm(texto)
+    if not previa or len(t) > 70 or not _SEGUIMIENTO.search(t):
+        return None
+    base = norm(previa)
+    if _DIA_O_FECHA.search(t):
+        base = _DIA_O_FECHA.sub("", base)
+    return f"{base} {texto}"
 
 
 def _compras(s, m, t, texto, ultima) -> Respuesta:
