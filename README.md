@@ -52,7 +52,30 @@ Hecho: modelo versionado (`version_modelo`, `prediccion`), tareas programadas (d
 Los usuarios se crean con `python -m scripts.seed_usuarios` (correos `admin@restaurante.local` y
 `cocina@restaurante.local`). Sus contraseñas están en `backend/.env` (`SEED_ADMIN_PASSWORD`, `SEED_COCINA_PASSWORD`).
 
-Pendiente: pruebas automáticas y asistente de IA.
+Pruebas: `cd backend && .venv/Scripts/python.exe -m pytest` (unitarias, no tocan la base). Las de integración
+(`-m integracion`) usan una base aparte, `restaurante_test`, que crean y vacían ellas mismas.
+
+## Asistente (modelo local)
+
+Pestaña **Asistente**: conversa sobre el plan, las compras, las ventas y el manual. Corre con un modelo local
+(Ollama), así que ningún dato sale del equipo. Si Ollama no está, solo esa pantalla lo avisa; el resto sigue igual.
+
+- **Modelos** (`ollama pull ...`): `llama3.2:3b` para conversar y `nomic-embed-text` para buscar en documentos.
+  Se cambian con `LLM_MODELO` y `EMBEDDINGS_MODELO` en `backend/.env`. `qwen3:4b` se probó y se descartó: siempre
+  razona antes de responder y tarda ~30 s.
+- **Qué hace**: el modelo elige entre herramientas de **solo lectura** (plan del día, lista de compras, ventas
+  recientes, información del modelo, búsqueda en documentos). Las cifras salen del modelo de predicción y de SQL,
+  nunca del LLM. No escribe en la base.
+- **Memoria**: una conversación por usuario, guardada en el esquema `asistente` de PostgreSQL; el modelo solo ve
+  los últimos 12 mensajes.
+- **RAG**: solo para texto (manual, recetas, notas del cierre). Requiere la migración `0002` (extensión pgvector)
+  y `python -m scripts.indexar_documentos`, que pide confirmación porque escribe en `documento_chunk`.
+- **Probar sin interfaz**: `python -m scripts.probar_llm` (velocidad) y `python -m scripts.probar_asistente`.
+- **Eventos locales** (`app/llm/eventos.py`): convierte una frase en un evento propuesto. El LLM extrae nombre y
+  efecto; la fecha la interpreta código, porque el modelo de 3B no acierta fechas. Solo propone, no guarda.
+
+Limitación: es un modelo pequeño; las cifras son correctas porque vienen de las herramientas, pero la redacción
+puede fallar.
 
 ## Notebook
 
