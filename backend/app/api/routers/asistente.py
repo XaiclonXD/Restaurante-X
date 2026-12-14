@@ -36,3 +36,12 @@ def mensaje(datos: MensajeIn, u: Usuario = Depends(usuario_actual), s: Session =
         return servicio.conversar(s, m, u.id, datos.texto)
     except Exception as e:
         raise HTTPException(502, "El asistente no pudo responder. Intenta de nuevo.") from e
+
+
+@router.post("/reiniciar", status_code=204)
+def reiniciar(u: Usuario = Depends(usuario_actual)):
+    """Empieza una conversación nueva: borra solo el hilo del usuario de la sesión."""
+    try:
+        servicio.reiniciar(u.id)
+    except Exception as e:
+        raise HTTPException(503, "No se pudo reiniciar la conversación.") from e

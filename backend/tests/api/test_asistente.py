@@ -48,3 +48,11 @@ def test_ollama_caido_responde_503_sin_romper(cliente, monkeypatch):
 def test_texto_vacio_o_enorme_se_rechaza(cliente):
     assert cliente.post("/api/asistente/mensaje", json={"texto": ""}, headers=h()).status_code == 422
     assert cliente.post("/api/asistente/mensaje", json={"texto": "a" * 1001}, headers=h()).status_code == 422
+
+
+def test_reiniciar_borra_solo_el_hilo_del_usuario_de_la_sesion(cliente, monkeypatch):
+    visto = []
+    monkeypatch.setattr(ruta.servicio, "reiniciar", lambda uid: visto.append(uid))
+    assert cliente.post("/api/asistente/reiniciar", headers=h()).status_code == 204
+    assert visto == [7]
+    assert cliente.post("/api/asistente/reiniciar").status_code == 401

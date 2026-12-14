@@ -26,6 +26,8 @@ Reglas:
 - Al dar una lista de compras, di siempre qué días cubre (campo "cubre").
 - No hagas cálculos de fechas: usa exactamente las fechas de esta lista (el pronóstico no llega más lejos). Menciónalas solo si te preguntan por fechas:
 {calendario}
+- Si el mensaje no pide datos (saludo, charla), responde en una frase, sin herramientas.
+- Nunca escribas JSON ni nombres de herramientas en tu respuesta: usa las herramientas o responde en texto.
 - No puedes modificar nada: solo consultar y explicar."""
 
 
