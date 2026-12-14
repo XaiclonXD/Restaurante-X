@@ -134,12 +134,25 @@ Pestaña **Asistente**: conversa sobre el plan, las compras, las ventas y el man
   los últimos 12 mensajes.
 - **RAG**: solo para texto (manual, recetas, notas del cierre). Requiere la migración `0002` (extensión pgvector)
   y `python -m scripts.indexar_documentos`, que pide confirmación porque escribe en `documento_chunk`.
+- **Preguntas comunes sin LLM** (`app/llm/intenciones.py`): plan de un día, compras, ventas pasadas ("la semana
+  pasada", "ayer", "últimos N días", por plato), precisión del modelo y "cómo funciona…" (manual vía RAG) se responden
+  con código, de forma exacta y al instante. El modelo pequeño solo atiende lo abierto.
 - **Probar sin interfaz**: `python -m scripts.probar_llm` (velocidad) y `python -m scripts.probar_asistente`.
 - **Eventos locales** (`app/llm/eventos.py`): convierte una frase en un evento propuesto. El LLM extrae nombre y
   efecto; la fecha la interpreta código, porque el modelo de 3B no acierta fechas. Solo propone, no guarda.
 
 Limitación: es un modelo pequeño; las cifras son correctas porque vienen de las herramientas, pero la redacción
 puede fallar.
+
+## Ventas, cierre e indicadores con datos de la base
+
+- **Plan del día**: el panel "Ventas de los días anteriores" (`GET /api/ventas`) muestra las ventas por plato y día
+  (7, 14 o 28 días) como mapa de calor.
+- **Cierre del día**: al guardarlo se escribe también en `registro_cierre` (`POST /api/cierre`) y se vuelve a leer al
+  iniciar sesión (`GET /api/cierre`). El cierre **no** modifica `venta_diaria`: las ventas del sistema vienen del POS.
+- **Indicadores**: el bloque "Qué tan bien acertó el modelo" (`GET /api/indicadores/modelo`) compara el pronóstico
+  guardado con la venta real de días que ya pasaron. El desperdicio y los agotados del piloto salen del cierre diario
+  guardado en la base (octubre, la línea base, sigue siendo de demostración: antes del piloto no hay cierres).
 
 ## Notebook
 

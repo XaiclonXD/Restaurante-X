@@ -12,6 +12,7 @@ import WeekStrip from "../components/WeekStrip.vue";
 import WeatherMark from "../components/WeatherMark.vue";
 import ReasonTag from "../components/ReasonTag.vue";
 import ModeloIA from "../components/ModeloIA.vue";
+import VentasRecientes from "../components/VentasRecientes.vue";
 
 const dias = semana(HOY);
 const plan = computed(() => planDelDia(store.fecha));
@@ -82,6 +83,8 @@ const pos = (x) => `${(x / escala.value) * 100}%`;
       </header>
 
       <ModeloIA />
+
+      <VentasRecientes />
 
       <WeekStrip :days="dias" v-model="store.fecha" />
 

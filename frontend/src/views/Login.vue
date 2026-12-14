@@ -3,7 +3,7 @@
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { LogIn } from "lucide-vue-next";
-import { iniciarSesion, cargarModelo } from "../data/api.js";
+import { iniciarSesion, cargarModelo, hidratarCierres } from "../data/api.js";
 import { HOY, RESTAURANTE } from "../data/demo.js";
 
 const router = useRouter();
@@ -18,6 +18,7 @@ async function entrar() {
   try {
     await iniciarSesion(correo.value, clave.value);
     await cargarModelo(HOY);
+    await hidratarCierres(HOY);
     router.push("/");
   } catch (e) {
     error.value = e.status === 0 || e instanceof TypeError ? "No hay conexión con el servidor. Inicie el backend e intente de nuevo." : e.message;

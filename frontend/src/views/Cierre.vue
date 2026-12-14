@@ -5,6 +5,7 @@ import { computed, reactive, ref, watch } from "vue";
 import { Save, Undo2, RotateCcw, CircleCheck, CircleAlert, Info } from "lucide-vue-next";
 import WeekStrip from "../components/WeekStrip.vue";
 import { store } from "../store.js";
+import { guardarCierreDia } from "../data/api.js";
 import { semana, addDays, HOY } from "../data/demo.js";
 import { planDelDia } from "../lib/plan.js";
 import { fechaLarga, n, pct } from "../lib/format.js";
@@ -117,7 +118,7 @@ const resumen = computed(() => {
 // ---------- guardar / descartar ----------
 const aviso = ref("");
 const horaFmt = new Intl.DateTimeFormat("es-CO", { hour: "numeric", minute: "2-digit", hour12: true });
-function guardar() {
+async function guardar() {
   if (motivoBloqueo.value) return;
   const out = {};
   for (const { plato, fila } of filasVista.value) {
@@ -126,7 +127,14 @@ function guardar() {
   store.cierres[fecha.value] = out;
   borradores[fecha.value] = base(fecha.value);
   horaGuardado[fecha.value] = horaFmt.format(new Date());
-  aviso.value = `Cierre del ${fechaLarga(fecha.value)} guardado a las ${horaGuardado[fecha.value]}.`;
+  const dia = fecha.value, hora = horaGuardado[dia];
+  aviso.value = `Cierre del ${fechaLarga(dia)} guardado a las ${hora}.`;
+  // También en la base de datos, para que Indicadores y el asistente lo vean desde cualquier equipo.
+  try {
+    await guardarCierreDia(dia, out);
+  } catch (e) {
+    aviso.value = `Cierre del ${fechaLarga(dia)} guardado solo en este equipo (${e.message}).`;
+  }
 }
 function descartar() {
   borradores[fecha.value] = base(fecha.value);

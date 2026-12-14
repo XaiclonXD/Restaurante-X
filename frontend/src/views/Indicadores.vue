@@ -8,6 +8,7 @@ import { historia, INICIO_PILOTO, MODELOS, VERSION_MODELO, PLATOS, prediccion, H
 import { store } from "../store.js";
 import { pct, n1, fechaLarga } from "../lib/format.js";
 import MesCalendario from "../components/indicadores/MesCalendario.vue";
+import PrecisionReal from "../components/indicadores/PrecisionReal.vue";
 import { PASOS } from "../components/indicadores/heat.js";
 
 const DESDE = "2026-10-01";
@@ -95,6 +96,9 @@ const maxWape = Math.max(...MODELOS.map((m) => m.wape));
       <h1>Indicadores</h1>
       <p class="lede">Octubre, planeado por intuición (línea base), frente a noviembre con el sistema.</p>
     </header>
+
+    <!-- 0. Datos reales de la base: acierto del modelo en días que ya pasaron -->
+    <PrecisionReal />
 
     <!-- 1. Las dos hojas de mes -->
     <section class="sheet block" aria-labelledby="t-cal">

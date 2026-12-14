@@ -72,3 +72,21 @@ export const estadoAsistente = () => pedir("/api/asistente/estado");
 export const historialAsistente = () => pedir("/api/asistente/historial");
 export const preguntarAsistente = (texto) => pedir("/api/asistente/mensaje", { metodo: "POST", cuerpo: { texto } });
 export const reiniciarAsistente = () => pedir("/api/asistente/reiniciar", { metodo: "POST" });
+
+// Ventas ya ocurridas, cierre del día e indicadores con datos de la base.
+export const ventasRango = (desde, hasta) => pedir(`/api/ventas${desde ? `?desde=${desde}&hasta=${hasta}` : ""}`);
+export const cierresRango = (desde, hasta) => pedir(`/api/cierre?desde=${desde}&hasta=${hasta}`);
+export const guardarCierreDia = (fecha, platos) => pedir("/api/cierre", { metodo: "POST", cuerpo: { fecha, platos } });
+export const modeloVsRealidad = () => pedir("/api/indicadores/modelo");
+
+/** Trae los cierres guardados en la base (últimos 90 días hasta `hasta`) y los deja en el estado de la interfaz. */
+export async function hidratarCierres(hasta) {
+  try {
+    const ini = new Date(new Date(`${hasta}T00:00:00Z`).getTime() - 90 * 86400000).toISOString().slice(0, 10);
+    const d = await cierresRango(ini, hasta);
+    for (const [f, platos] of Object.entries(d)) {
+      store.cierres[f] = Object.fromEntries(Object.entries(platos).map(([id, c]) => [id,
+        { preparadas: c.preparadas, vendidas: c.vendidas, desechadas: c.desechadas, agotado: c.agotado }]));
+    }
+  } catch { /* sin servidor: se usan los cierres de este navegador */ }
+}
