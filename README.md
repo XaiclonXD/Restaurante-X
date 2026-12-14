@@ -57,11 +57,19 @@ python -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements.txt           # Linux/Mac: .venv/bin/python
 .venv/Scripts/python.exe -m alembic upgrade head                      # crea las tablas
 .venv/Scripts/python.exe -m scripts.seed_demo                         # datos de demostración (base vacía)
+.venv/Scripts/python.exe -m scripts.extender_demo                     # amplía los datos hasta el 13-dic-2026 (escribir EXTENDER)
 .venv/Scripts/python.exe -m scripts.seed_usuarios                     # usuarios, con las claves de .env
 .venv/Scripts/python.exe -m scripts.entrenar                          # escribir REGISTRAR cuando lo pida
 .venv/Scripts/python.exe -m scripts.indexar_documentos                # escribir INDEXAR cuando lo pida
 .venv/Scripts/python.exe -m uvicorn app.main:app --port 8000          # API en http://localhost:8000
 ```
+
+`seed_demo` carga ventas sintéticas hasta el 29-nov-2026 y `extender_demo` las lleva hasta el 13-dic-2026 con un
+escenario de cambios de tendencia (hamburguesa al alza, sopa a la baja, un pico de mute) y corrige el calendario
+académico (parciales del 7 al 19 de dic). Con eso el primer día pronosticado es el 14-dic-2026, la fecha que usa el
+frontend (`HOY` en `frontend/src/data/demo.js`). Si se omite `extender_demo`, el frontend pide una fecha sin pronóstico
+y el Plan del día mostrará "Sin conexión con el modelo". `entrenar` debe correr **después** de `extender_demo`.
+Todos son datos de demostración (origen `sintetico`); las ventas reales los reemplazarían.
 
 **5. Frontend** (otra terminal, desde `frontend/`)
 
