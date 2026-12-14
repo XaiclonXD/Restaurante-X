@@ -38,3 +38,15 @@ def guardar_predicciones(s: Session, version_id: int, dias: dict[str, dict]) -> 
         index_elements=["fecha", "plato_id", "version_id"],
         set_={c: ins.excluded[c] for c in ("esperado", "bajo", "alto", "sugerido", "razones")} | {"generada_en": func.now()}))
     return len(filas)
+
+
+def predicciones_rango(s: Session, desde: date, hasta: date) -> list[tuple[date, str, int, float]]:
+    """(fecha, plato_id, version_id, esperado) guardadas; si una fecha tiene varias versiones, solo la más reciente."""
+    q = (select(Prediccion.fecha, Prediccion.plato_id, Prediccion.version_id, Prediccion.esperado)
+         .where(Prediccion.fecha.between(desde, hasta)).order_by(Prediccion.fecha, Prediccion.plato_id, Prediccion.version_id.desc()))
+    vistos, out = set(), []
+    for f, p, v, e in s.execute(q):
+        if (f, p) not in vistos:
+            vistos.add((f, p))
+            out.append((f, p, int(v), float(e)))
+    return out

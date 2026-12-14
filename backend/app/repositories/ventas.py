@@ -21,3 +21,10 @@ def historia(s: Session) -> pd.DataFrame:
     df = pd.DataFrame(filas, columns=["fecha", "plato", "vendidas"])
     df["fecha"] = pd.to_datetime(df["fecha"])
     return df
+
+
+def rango(s: Session, desde: date, hasta: date) -> list[tuple[date, str, int]]:
+    """(fecha, plato_id, unidades) de las ventas entre dos fechas, ambas incluidas."""
+    q = (select(VentaDiaria.fecha, VentaDiaria.plato_id, VentaDiaria.unidades)
+         .where(VentaDiaria.fecha.between(desde, hasta)).order_by(VentaDiaria.fecha, VentaDiaria.plato_id))
+    return [(f, p, int(u)) for f, p, u in s.execute(q)]

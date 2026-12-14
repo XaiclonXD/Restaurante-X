@@ -1,6 +1,7 @@
 """Contratos de la API (lo que ve el frontend)."""
 from typing import Literal
-from pydantic import BaseModel, Field
+from datetime import date
+from pydantic import BaseModel, Field, model_validator
 
 
 class Razon(BaseModel):
@@ -97,3 +98,52 @@ class MensajeOut(BaseModel):
 class RespuestaAsistente(BaseModel):
     respuesta: str
     herramientas: list[str]
+
+
+class PlatoRef(BaseModel):
+    id: str
+    nombre: str
+
+
+class VentasRango(BaseModel):
+    fechas: list[str]
+    platos: list[PlatoRef]
+    ventas: dict[str, dict[str, int]]   # fecha -> plato -> unidades (los días sin ventas no aparecen)
+    totales: dict[str, int]
+    origen: str                         # "pos" | "sintetico"
+
+
+class FilaCierre(BaseModel):
+    preparadas: int = Field(ge=0, le=100000)
+    vendidas: int = Field(ge=0, le=100000)
+    desechadas: int = Field(ge=0, le=100000)
+    agotado: bool = False
+    nota: str | None = Field(default=None, max_length=500)
+
+    @model_validator(mode="after")
+    def coherente(self):
+        if self.vendidas > self.preparadas:
+            raise ValueError("No se pueden vender más porciones de las que se prepararon.")
+        if self.desechadas > self.preparadas - self.vendidas:
+            raise ValueError("No se pueden desechar más porciones de las que sobraron (preparadas − vendidas).")
+        return self
+
+
+class CierreIn(BaseModel):
+    fecha: date
+    platos: dict[str, FilaCierre] = Field(min_length=1, max_length=50)
+
+
+class DiaModelo(BaseModel):
+    fecha: str
+    version: int
+    real: int
+    predicho: int
+    wape: float | None
+    wape_ingenuo: float | None
+
+
+class ModeloVsRealidad(BaseModel):
+    dias: list[DiaModelo]
+    wape_modelo: float | None
+    wape_ingenuo: float | None
