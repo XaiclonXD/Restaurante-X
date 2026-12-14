@@ -7,7 +7,6 @@ export const routes = [
   { path: "/", name: "plan", component: PlanDia, meta: { titulo: "Plan del día" } },
   { path: "/compras", name: "compras", component: () => import("./views/Compras.vue"), meta: { titulo: "Lista de compras" } },
   { path: "/cierre", name: "cierre", component: () => import("./views/Cierre.vue"), meta: { titulo: "Cierre del día" } },
-  { path: "/asistente", name: "asistente", component: () => import("./views/Asistente.vue"), meta: { titulo: "Asistente" } },
   { path: "/indicadores", name: "indicadores", component: () => import("./views/Indicadores.vue"), meta: { titulo: "Indicadores", soloAdmin: true } },
   { path: "/administracion", name: "admin", component: () => import("./views/Admin.vue"), meta: { titulo: "Administración", soloAdmin: true } },
 ];

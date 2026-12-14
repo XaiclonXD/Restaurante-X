@@ -3,12 +3,13 @@
 // las pestañas de las cinco pantallas, el rol y el sello de datos de demostración.
 import { computed } from "vue";
 import { useRoute } from "vue-router";
-import { CalendarCheck, ShoppingBasket, ClipboardCheck, ChartColumn, Settings, Bot } from "lucide-vue-next";
+import { CalendarCheck, ShoppingBasket, ClipboardCheck, ChartColumn, Settings } from "lucide-vue-next";
 import { store } from "./store.js";
 import { sesion, cerrarSesion } from "./data/api.js";
 import { useRouter } from "vue-router";
 import { LogOut } from "lucide-vue-next";
 import { RESTAURANTE } from "./data/demo.js";
+import AsistenteFlotante from "./components/AsistenteFlotante.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -17,7 +18,6 @@ const tabs = [
   { to: "/", label: "Plan del día", icon: CalendarCheck },
   { to: "/compras", label: "Compras", icon: ShoppingBasket },
   { to: "/cierre", label: "Cierre del día", icon: ClipboardCheck },
-  { to: "/asistente", label: "Asistente", icon: Bot },
   { to: "/indicadores", label: "Indicadores", icon: ChartColumn, soloAdmin: true },
   { to: "/administracion", label: "Administración", icon: Settings, soloAdmin: true },
 ];
@@ -49,6 +49,7 @@ const visibles = computed(() => tabs.filter((t) => !t.soloAdmin || store.rol ===
   <main id="contenido" :class="sesion.usuario ? 'page' : ''">
     <RouterView />
   </main>
+  <AsistenteFlotante v-if="sesion.usuario" />
 </template>
 
 <style scoped>
