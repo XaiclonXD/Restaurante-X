@@ -3,7 +3,7 @@
 // las pestañas de las cinco pantallas, el rol y el sello de datos de demostración.
 import { computed } from "vue";
 import { useRoute } from "vue-router";
-import { CalendarCheck, ShoppingBasket, ClipboardCheck, ChartColumn, Settings } from "lucide-vue-next";
+import { CalendarCheck, ShoppingBasket, ClipboardCheck, ChartColumn, Settings, Bot } from "lucide-vue-next";
 import { store } from "./store.js";
 import { sesion, cerrarSesion } from "./data/api.js";
 import { useRouter } from "vue-router";
@@ -17,6 +17,7 @@ const tabs = [
   { to: "/", label: "Plan del día", icon: CalendarCheck },
   { to: "/compras", label: "Compras", icon: ShoppingBasket },
   { to: "/cierre", label: "Cierre del día", icon: ClipboardCheck },
+  { to: "/asistente", label: "Asistente", icon: Bot },
   { to: "/indicadores", label: "Indicadores", icon: ChartColumn, soloAdmin: true },
   { to: "/administracion", label: "Administración", icon: Settings, soloAdmin: true },
 ];

@@ -66,3 +66,8 @@ export async function cargarModelo(desde) {
     MODELO.estado = "sin-conexion";
   }
 }
+
+// Asistente (LLM local). Si Ollama no está corriendo, estadoAsistente() lo dice y el resto de la app sigue igual.
+export const estadoAsistente = () => pedir("/api/asistente/estado");
+export const historialAsistente = () => pedir("/api/asistente/historial");
+export const preguntarAsistente = (texto) => pedir("/api/asistente/mensaje", { metodo: "POST", cuerpo: { texto } });
