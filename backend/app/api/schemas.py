@@ -77,3 +77,23 @@ class UsuarioNuevo(BaseModel):
     correo: str = Field(min_length=3, max_length=160, pattern=r"^[^@\s]+@[^@\s]+$")
     rol: Rol
     clave: str = Field(min_length=8, max_length=200)
+
+
+class EstadoAsistente(BaseModel):
+    disponible: bool
+    modelo: str
+    motivo: str | None = None
+
+
+class MensajeIn(BaseModel):
+    texto: str = Field(min_length=1, max_length=1000)
+
+
+class MensajeOut(BaseModel):
+    rol: Literal["usuario", "asistente"]
+    texto: str
+
+
+class RespuestaAsistente(BaseModel):
+    respuesta: str
+    herramientas: list[str]

@@ -3,7 +3,7 @@ import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.api.routers import auth, plan, salud, usuarios
+from app.api.routers import asistente, auth, plan, salud, usuarios
 from app.jobs import scheduler as planificador
 from app.core.config import get_settings
 from app.core.db import SessionLocal
@@ -47,3 +47,4 @@ app.include_router(salud.router)
 app.include_router(auth.router)
 app.include_router(usuarios.router)
 app.include_router(plan.router)
+app.include_router(asistente.router)
