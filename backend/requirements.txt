@@ -13,3 +13,8 @@ argon2-cffi
 pyjwt
 pytest
 httpx
+langchain
+langchain-ollama
+langgraph
+langgraph-checkpoint-postgres
+pgvector

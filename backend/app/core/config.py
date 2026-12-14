@@ -30,6 +30,13 @@ class Settings(BaseSettings):
     latitud: float = 7.375                # Pamplona, Norte de Santander
     longitud: float = -72.648
 
+    # Asistente (LLM). Solo modelos locales servidos por Ollama.
+    llm_proveedor: str = "ollama"
+    llm_modelo: str = "llama3.2:3b"
+    ollama_url: str = "http://localhost:11434"
+    llm_timeout_s: int = 120
+    embeddings_modelo: str = "nomic-embed-text"   # 768 dimensiones
+
     @property
     def database_url(self) -> str:
         return (f"postgresql+psycopg://{self.postgres_user}:{self.postgres_password}"

@@ -7,6 +7,7 @@ Añadidas por los requerimientos: USUARIO (RF-12), EVENTO_LOCAL (RF-05) y AJUSTE
 from datetime import date, datetime
 from sqlalchemy import (JSON, Boolean, CheckConstraint, Date, DateTime, Float, ForeignKey, Integer, Numeric,
                         String, Text, UniqueConstraint, func)
+from pgvector.sqlalchemy import Vector
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.db import Base
 
@@ -136,3 +137,16 @@ class Usuario(Base):
     clave_hash: Mapped[str] = mapped_column(String(255))
     activo: Mapped[bool] = mapped_column(Boolean, default=True)
     __table_args__ = (CheckConstraint("rol IN ('administrador','jefe_cocina')"),)
+
+
+class DocumentoChunk(Base):
+    """Fragmento de texto no estructurado para el RAG del asistente (manual, recetas, notas de cierre).
+    Los NÚMEROS del negocio no van aquí: salen de las herramientas SQL."""
+    __tablename__ = "documento_chunk"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    fuente: Mapped[str] = mapped_column(String(20))        # "manual" | "receta" | "nota_cierre"
+    referencia: Mapped[str] = mapped_column(String(80))    # sección, plato_id o fecha
+    contenido: Mapped[str] = mapped_column(Text)
+    embedding = mapped_column(Vector(768))
+    creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    __table_args__ = (UniqueConstraint("fuente", "referencia"),)
