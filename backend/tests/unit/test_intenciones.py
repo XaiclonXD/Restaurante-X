@@ -124,3 +124,12 @@ def test_seguimientos_se_unen_con_la_pregunta_anterior():
     # no es seguimiento: no se une
     assert it.completar_seguimiento("¿cuántas porciones de sopa mañana?", previa) is None
     assert it.completar_seguimiento("y el martes", None) is None
+
+
+def test_recomendacion_de_platos_usa_el_ranking_del_plan():
+    for q in ("teniendo en cuenta eso ¿qué plato debería vender?", "¿qué plato me recomiendas priorizar?"):
+        x = r(q)
+        assert x["herramientas"] == ["plan_del_dia"] and "lunes 14 de diciembre" in x["respuesta"]
+        assert x["respuesta"].index("1.") < x["respuesta"].index("2.") and "estimación" in x["respuesta"]
+    # las preguntas de ventas y compras no se desvían
+    assert r("¿qué plato se vendió más ayer?")["herramientas"] == ["resumen_de_ventas"]

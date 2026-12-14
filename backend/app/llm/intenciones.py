@@ -50,6 +50,9 @@ _PRECISION = re.compile(r"\b(preci\w*|wape|acierta\w*|acert\w*|le fue al modelo|
 _COMPRAS = re.compile(r"\b(compra\w*|comprar|insumo\w*|ingrediente\w*|mercado)\b")
 _VENTAS = re.compile(r"\b(venta\w*|vendi\w*|vendimos|se vendio|vendio|rendimient\w*|desempen\w*|como (nos )?(fue|vamos))\b")
 _CLIMA = re.compile(r"\b(clima|lluvia|llover|llueve|lloviendo|temperatura|tiempo (hace|va a hacer)|frio|calor)\b")
+# "¿qué plato debería vender?", "¿cuál recomiendas priorizar?": ranking del plan, no una opinión del modelo de lenguaje.
+_RECOMIENDA = re.compile(r"\b(que|cual\w*) (plato\w*|menu|comida\w*)\b.*\b(vender|preparar|priorizar|ofrecer|poner|cocinar|conviene|recomiend\w*|deberia\w*|mas)\b"
+                         r"|\b(recomiend\w*|priorizar|conviene)\b")
 _PLAN = re.compile(r"\b(porcion\w*|prepar\w*|poner|cocinar|cuanto\w* (debo|hay que|tengo que))\b")
 # Preguntas de explicación ("cómo se calcula…", "qué significa…") las responde el agente con el manual, no una plantilla.
 _EXPLICA = re.compile(r"\b(como (se )?(calcula|funciona|hace|se usa)|que (es|significa|son)|por que|para que|explic\w*)\b")
@@ -139,6 +142,8 @@ def responder(s: Session, m: ModeloEntrenado, texto: str) -> Respuesta | None:
         return _precision(s, m, ultima)
     if _CLIMA.search(t) and not _VENTAS.search(t):
         return _clima(s, m, t, texto, ultima)
+    if _RECOMIENDA.search(t) and not _VENTAS.search(t) and not _COMPRAS.search(t):
+        return _recomienda(s, m, t, texto, ultima, nombres)
     if _COMPRAS.search(t):
         return _compras(s, m, t, texto, ultima)
     if _VENTAS.search(t):
@@ -262,4 +267,27 @@ def _plan(s, m, t, texto, ultima, mencionados, nombres) -> Respuesta:
             lineas.append(f"• {nombres[pid]}: {num(dia[pid]['sugerido'])} (venta esperada {num(dia[pid]['esperado'])}, rango {num(dia[pid]['bajo'])} a {num(dia[pid]['alto'])})")
     if len(ids) > 1:
         lineas.append(f"Total: {num(sum(dia[p]['sugerido'] for p in ids if p in dia))} porciones.")
+    return _r("\n".join(lineas), "plan_del_dia")
+
+
+def _recomienda(s, m, t, texto, ultima, nombres) -> Respuesta:
+    """Platos ordenados por porciones sugeridas para el día pedido, con el motivo principal que ve el modelo."""
+    primera = ultima + timedelta(days=1)
+    fin = ultima + timedelta(days=srv_plan.HORIZONTE_DIAS)
+    f = _fecha_pedida(t, texto, primera, fin) or primera
+    if not (primera <= f <= fin):
+        return _r(f"Solo hay pronóstico entre el {fecha_larga(primera)} y el {fecha_larga(fin)}.", "plan_del_dia")
+    plan = srv_plan.semana(s, m, primera)
+    dia = plan["dias"][f.isoformat()]
+    orden = sorted(dia, key=lambda k: dia[k]["sugerido"], reverse=True)
+    lineas = [f"Para el {fecha_larga(f)}, según el pronóstico, estos son los platos con más demanda esperada:"]
+    for i, pid in enumerate(orden, 1):
+        d = dia[pid]
+        motivo = max(d["razones"], key=lambda r: abs(r["pct"]))["texto"] if d.get("razones") else None
+        extra = f" — influye: {motivo[0].lower() + motivo[1:]}" if motivo else ""
+        lineas.append(f"{i}. {nombres[pid]}: preparar {num(d['sugerido'])} (venta esperada {num(d['esperado'])}){extra}")
+    c = plan["clima"].get(f.isoformat())
+    if c:
+        lineas.append(f"Clima: {_TIPO_CLIMA.get(c['tipo'], c['tipo'])}, {num(c['temp'], 1)} °C, {num(c['lluvia'])} mm de lluvia.")
+    lineas.append("Es una estimación del modelo de predicción, no una garantía de venta.")
     return _r("\n".join(lineas), "plan_del_dia")
