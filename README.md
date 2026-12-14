@@ -12,24 +12,85 @@ restaurante/
   .gitignore
 ```
 
-## Cómo ejecutarlo (desde esta carpeta)
+## Instalación en otro equipo (paso a paso)
+
+Todo corre en un solo PC y funciona sin internet (el pronóstico del clima cae a promedios si no hay red).
+
+**1. Requisitos**
+
+| Programa | Para qué | Comprobar |
+|---|---|---|
+| Docker Desktop (abierto) | Base de datos PostgreSQL con pgvector | `docker --version` |
+| Python 3.12 | Backend | `python --version` |
+| Node 20+ y pnpm | Frontend (no usar npm) | `pnpm --version` (`corepack enable` si falta) |
+| Ollama | Asistente con modelo local | `ollama --version` |
+| Git | Clonar el repositorio | `git --version` |
+
+Recursos: unos 8 GB de RAM libres y 6 GB de disco. Con tarjeta NVIDIA el chat responde en 1 a 3 s; sin ella,
+en 10 a 30 s (el resto de la app no cambia).
+
+**2. Descargar el proyecto y los modelos**
 
 ```bash
-# 1. Base de datos (requiere Docker Desktop abierto)
-docker compose --env-file backend/.env up -d db
-
-# 2. Backend  → http://localhost:8000  (documentación en /docs)
-cd backend
-.venv/Scripts/python.exe -m alembic upgrade head
-.venv/Scripts/python.exe -m uvicorn app.main:app
-
-# 3. Frontend → http://localhost:5173
-cd frontend
-pnpm install
-pnpm dev
+git clone https://github.com/XaiclonXD/Restaurante-X.git
+cd Restaurante-X
+ollama pull llama3.2:3b          # conversación (2 GB)
+ollama pull nomic-embed-text     # búsqueda en documentos (274 MB)
 ```
 
-`backend/.env` guarda la contraseña de la base y no se sube a git; la plantilla es `backend/.env.example`.
+**3. Configuración (`backend/.env`, no se sube a git)**
+
+```bash
+cd backend
+cp .env.example .env             # en Windows: copy .env.example .env
+```
+
+Edite `.env` y ponga valores propios (genere cada secreto con
+`python -c "import secrets; print(secrets.token_urlsafe(24))"`):
+`POSTGRES_PASSWORD`, `JWT_SECRET`, `SEED_ADMIN_PASSWORD` y `SEED_COCINA_PASSWORD`. El resto puede quedar igual.
+
+**4. Base de datos y backend** (desde `backend/`)
+
+```bash
+docker compose --env-file .env -f ../docker-compose.yml up -d db     # esperar a que quede "healthy"
+python -m venv .venv
+.venv/Scripts/python.exe -m pip install -r requirements.txt           # Linux/Mac: .venv/bin/python
+.venv/Scripts/python.exe -m alembic upgrade head                      # crea las tablas
+.venv/Scripts/python.exe -m scripts.seed_demo                         # datos de demostración (base vacía)
+.venv/Scripts/python.exe -m scripts.seed_usuarios                     # usuarios, con las claves de .env
+.venv/Scripts/python.exe -m scripts.entrenar                          # escribir REGISTRAR cuando lo pida
+.venv/Scripts/python.exe -m scripts.indexar_documentos                # escribir INDEXAR cuando lo pida
+.venv/Scripts/python.exe -m uvicorn app.main:app --port 8000          # API en http://localhost:8000
+```
+
+**5. Frontend** (otra terminal, desde `frontend/`)
+
+```bash
+pnpm install
+pnpm dev                          # http://localhost:5173
+```
+
+**6. Comprobar**: `http://localhost:8000/api/health` debe devolver `"ok":true`; abra `http://localhost:5173`,
+inicie sesión (ver abajo) y pruebe la pestaña **Asistente**. Si Ollama está apagado, solo esa pestaña lo avisa.
+
+**Problemas frecuentes**
+- *"Correo o contraseña incorrectos"*: pegue solo el valor que va después del `=` en `.env`, sin espacios ni el nombre
+  de la variable. Tras 5 intentos fallidos el acceso se bloquea 5 minutos (reiniciar el backend lo libera).
+- *El Plan del día muestra "Sin conexión con el modelo"*: el backend no está corriendo o falta `scripts.entrenar`.
+- *El Asistente dice "no disponible"*: abra Ollama y compruebe con `ollama list` que están los dos modelos.
+- *Cambió la contraseña en `.env` después de crear los usuarios*: no se actualiza sola; los usuarios guardan el hash.
+- Para repetir la carga desde cero: `docker compose ... down -v` borra la base (y TODOS sus datos) y se vuelve al paso 4.
+
+## Credenciales de prueba
+
+Los correos son fijos y las contraseñas están **solo en `backend/.env`** (no en el repositorio):
+
+| Rol | Correo | Contraseña (variable de `.env`) |
+|---|---|---|
+| Administrador | `admin@restaurante.local` | `SEED_ADMIN_PASSWORD` |
+| Jefe de cocina | `cocina@restaurante.local` | `SEED_COCINA_PASSWORD` |
+
+El administrador ve todas las pantallas; el jefe de cocina no ve Indicadores ni Administración.
 
 ## Estado
 
@@ -46,11 +107,6 @@ La API ya lee de PostgreSQL con esta separación en capas (`backend/app/`):
 
 Hecho: modelo versionado (`version_modelo`, `prediccion`), tareas programadas (desactivadas por defecto,
 `SCHEDULER_ACTIVO=true` para activarlas) y acceso con roles (administrador y jefe de cocina, contraseñas con argon2).
-
-## Acceso de demostración
-
-Los usuarios se crean con `python -m scripts.seed_usuarios` (correos `admin@restaurante.local` y
-`cocina@restaurante.local`). Sus contraseñas están en `backend/.env` (`SEED_ADMIN_PASSWORD`, `SEED_COCINA_PASSWORD`).
 
 Pruebas: `cd backend && .venv/Scripts/python.exe -m pytest` (unitarias, no tocan la base). Las de integración
 (`-m integracion`) usan una base aparte, `restaurante_test`, que crean y vacían ellas mismas.
